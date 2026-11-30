@@ -1,0 +1,1121 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum RoleType {
+  SUPER_ADMIN
+  COMPANY_ADMIN
+  DIRECTOR
+  PROJECT_DIRECTOR
+  PROJECT_MANAGER
+  SITE_ENGINEER
+  PROCUREMENT_MANAGER
+  STORE_MANAGER
+  FINANCE_MANAGER
+  HR_MANAGER
+  DESIGN_ENGINEER
+  QUALITY_MANAGER
+  SAFETY_OFFICER
+  CLIENT_VIEWER
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  DELAYED
+  COMPLETED
+  ARCHIVED
+}
+
+enum TenderStatus {
+  DRAFT
+  BID_PREPARATION
+  SUBMITTED
+  UNDER_EVALUATION
+  AWARDED
+  REJECTED
+  CANCELLED
+}
+
+enum POStatus {
+  DRAFT
+  SUBMITTED
+  DEPARTMENT_APPROVED
+  FINANCE_APPROVED
+  APPROVED
+  ISSUED
+  PARTIALLY_RECEIVED
+  COMPLETED
+  CANCELLED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum PunchStatus {
+  OPEN
+  IN_PROGRESS
+  READY_FOR_INSPECTION
+  CLOSED
+  REJECTED
+}
+
+// -------------------------------------------------------------
+// 1. TENANCY & USERS
+// -------------------------------------------------------------
+
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  logoUrl     String?
+  taxId       String?
+  currency    String   @default("USD")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users                 User[]
+  roles                 Role[]
+  departments           Department[]
+  clients               Client[]
+  vendors               Vendor[]
+  projects              Project[]
+  opportunities         Opportunity[]
+  tenders               Tender[]
+  contracts             Contract[]
+  materials             Material[]
+  warehouses            Warehouse[]
+  purchaseRequisitions  PurchaseRequisition[]
+  purchaseOrders        PurchaseOrder[]
+  invoices              Invoice[]
+  accounts              Account[]
+  journalEntries        JournalEntry[]
+  auditLogs             AuditLog[]
+  notifications         Notification[]
+}
+
+model User {
+  id             String    @id @default(uuid())
+  organizationId String
+  email          String    @unique
+  passwordHash   String
+  name           String
+  phone          String?
+  avatarUrl      String?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userRoles      UserRole[]
+  employee       Employee?
+  projectMembers ProjectMember[]
+  approvalsGiven Approval[]   @relation("Approver")
+  auditLogs      AuditLog[]
+  notifications  Notification[]
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model Role {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  code           RoleType
+  description    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userRoles      UserRole[]
+  permissions    RolePermission[]
+
+  @@unique([organizationId, code])
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  module      String   // "projects", "tenders", "finance", "procurement", etc.
+  action      String   // "view", "create", "edit", "delete", "approve", "export"
+  description String?
+
+  roles       RolePermission[]
+
+  @@unique([module, action])
+}
+
+model RolePermission {
+  id           String     @id @default(uuid())
+  roleId       String
+  permissionId String
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id        String   @id @default(uuid())
+  userId    String
+  roleId    String
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+// -------------------------------------------------------------
+// 2. HR & WORKFORCE
+// -------------------------------------------------------------
+
+model Department {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  code           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employees      Employee[]
+
+  @@unique([organizationId, code])
+}
+
+model Employee {
+  id             String    @id @default(uuid())
+  userId         String?   @unique
+  departmentId   String
+  employeeCode   String    @unique
+  designation    String
+  hourlyRate     Decimal   @default(0) @db.Decimal(12, 2)
+  salary         Decimal   @default(0) @db.Decimal(12, 2)
+  joinDate       DateTime
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User?         @relation(fields: [userId], references: [id])
+  department     Department    @relation(fields: [departmentId], references: [id])
+  attendances    Attendance[]
+  payrolls       Payroll[]
+}
+
+model Attendance {
+  id          String   @id @default(uuid())
+  employeeId  String
+  projectId   String?
+  date        DateTime
+  status      String   // PRESENT, ABSENT, HALF_DAY, LEAVE
+  hoursWorked Decimal  @default(8) @db.Decimal(5, 2)
+  overtimeHours Decimal @default(0) @db.Decimal(5, 2)
+  approved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  project     Project? @relation(fields: [projectId], references: [id])
+
+  @@unique([employeeId, date])
+}
+
+model Payroll {
+  id             String   @id @default(uuid())
+  employeeId     String
+  monthYear      String   // "2026-11"
+  basicSalary    Decimal  @db.Decimal(12, 2)
+  overtimePay    Decimal  @default(0) @db.Decimal(12, 2)
+  allowances     Decimal  @default(0) @db.Decimal(12, 2)
+  deductions     Decimal  @default(0) @db.Decimal(12, 2)
+  netSalary      Decimal  @db.Decimal(12, 2)
+  isPaid         Boolean  @default(false)
+  paymentDate    DateTime?
+  createdAt      DateTime @default(now())
+
+  employee       Employee @relation(fields: [employeeId], references: [id])
+}
+
+// -------------------------------------------------------------
+// 3. STAKEHOLDERS (CLIENTS & VENDORS)
+// -------------------------------------------------------------
+
+model Client {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  code           String
+  contactPerson  String?
+  email          String?
+  phone          String?
+  address        String?
+  taxNumber      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  projects       Project[]
+  tenders        Tender[]
+  contracts      Contract[]
+  invoices       Invoice[]
+}
+
+model Vendor {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  code           String
+  contactPerson  String?
+  email          String?
+  phone          String?
+  rating         Decimal  @default(5.0) @db.Decimal(3, 1)
+  taxNumber      String?
+  paymentTerms   String?
+  isApproved     Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purchaseOrders PurchaseOrder[]
+  rfqVendors     RFQVendor[]
+  invoices       Invoice[]
+}
+
+// -------------------------------------------------------------
+// 4. BUSINESS DEV, TENDERS & ESTIMATION
+// -------------------------------------------------------------
+
+model Opportunity {
+  id             String   @id @default(uuid())
+  organizationId String
+  title          String
+  clientName     String
+  estimatedValue Decimal  @db.Decimal(14, 2)
+  stage          String   // LEAD, QUALIFICATION, PROPOSAL, NEGOTIATION, WON, LOST
+  probability    Int      @default(50)
+  expectedClose  DateTime?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tenders        Tender[]
+}
+
+model Tender {
+  id             String       @id @default(uuid())
+  organizationId String
+  opportunityId  String?
+  clientId       String
+  referenceNo    String       @unique
+  title          String
+  submissionDeadline DateTime
+  estimatedValue Decimal      @db.Decimal(14, 2)
+  bidAmount      Decimal?     @db.Decimal(14, 2)
+  status         TenderStatus @default(DRAFT)
+  eligibilityNotes String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  opportunity    Opportunity?     @relation(fields: [opportunityId], references: [id])
+  client         Client           @relation(fields: [clientId], references: [id])
+  estimates      Estimate[]
+  contracts      Contract[]
+}
+
+model Estimate {
+  id             String   @id @default(uuid())
+  tenderId       String?
+  projectId      String?
+  version        Int      @default(1)
+  title          String
+  totalMaterial  Decimal  @default(0) @db.Decimal(14, 2)
+  totalLabour    Decimal  @default(0) @db.Decimal(14, 2)
+  totalEquipment Decimal  @default(0) @db.Decimal(14, 2)
+  totalSubcon    Decimal  @default(0) @db.Decimal(14, 2)
+  directCost     Decimal  @default(0) @db.Decimal(14, 2)
+  overheadRate   Decimal  @default(10) @db.Decimal(5, 2) // %
+  contingencyRate Decimal @default(5) @db.Decimal(5, 2)  // %
+  marginRate     Decimal  @default(15) @db.Decimal(5, 2) // %
+  taxRate        Decimal  @default(18) @db.Decimal(5, 2) // %
+  totalPrice     Decimal  @default(0) @db.Decimal(14, 2)
+  isApproved     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tender         Tender?   @relation(fields: [tenderId], references: [id])
+  project        Project?  @relation(fields: [projectId], references: [id])
+  boqItems       BOQItem[]
+}
+
+model BOQItem {
+  id          String   @id @default(uuid())
+  estimateId  String
+  itemCode    String
+  description String
+  unit        String   // m3, ton, sqft, rmt, nos
+  quantity    Decimal  @db.Decimal(12, 3)
+  unitRate    Decimal  @db.Decimal(12, 2)
+  totalAmount Decimal  @db.Decimal(14, 2)
+  category    String   // MATERIAL, LABOUR, EQUIPMENT, SUBCON
+
+  estimate    Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 5. CONTRACTS & PROJECTS
+// -------------------------------------------------------------
+
+model Contract {
+  id             String   @id @default(uuid())
+  organizationId String
+  tenderId       String?
+  clientId       String
+  contractNumber String   @unique
+  title          String
+  contractValue  Decimal  @db.Decimal(14, 2)
+  retentionRate  Decimal  @default(5) @db.Decimal(5, 2)  // %
+  retentionAmount Decimal @default(0) @db.Decimal(14, 2)
+  advancePayment Decimal  @default(0) @db.Decimal(14, 2)
+  startDate      DateTime
+  endDate        DateTime
+  status         String   // DRAFT, ACTIVE, REVISED, COMPLETED, TERMINATED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tender         Tender?       @relation(fields: [tenderId], references: [id])
+  client         Client        @relation(fields: [clientId], references: [id])
+  projects       Project[]
+  changeOrders   ChangeOrder[]
+}
+
+model ChangeOrder {
+  id             String   @id @default(uuid())
+  contractId     String
+  orderNumber    String
+  title          String
+  costImpact     Decimal  @db.Decimal(14, 2)
+  scheduleDays   Int      @default(0)
+  status         String   // REQUESTED, APPROVED, REJECTED
+  justification  String?
+  createdAt      DateTime @default(now())
+
+  contract       Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id             String        @id @default(uuid())
+  organizationId String
+  clientId       String
+  contractId     String?
+  code           String        @unique
+  name           String
+  location       String
+  projectManager String
+  startDate      DateTime
+  endDate        DateTime
+  status         ProjectStatus @default(PLANNING)
+  priority       String        @default("HIGH") // LOW, MEDIUM, HIGH, CRITICAL
+  progress       Decimal       @default(0) @db.Decimal(5, 2) // 0-100%
+  baselineCost   Decimal       @default(0) @db.Decimal(14, 2)
+  actualCost     Decimal       @default(0) @db.Decimal(14, 2)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  client         Client           @relation(fields: [clientId], references: [id])
+  contract       Contract?        @relation(fields: [contractId], references: [id])
+  members        ProjectMember[]
+  budget         ProjectBudget?
+  wbsNodes       WBS[]
+  tasks          Task[]
+  milestones     Milestone[]
+  drawings       Drawing[]
+  documents      Document[]
+  dprs           DailyProgressReport[]
+  risks          Risk[]
+  punchList      PunchListItem[]
+  handover       Handover?
+  attendances    Attendance[]
+  estimates      Estimate[]
+  purchaseOrders PurchaseOrder[]
+  invoices       Invoice[]
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  role      String   // Project Manager, Lead Engineer, Site Supervisor
+  joinedAt  DateTime @default(now())
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+}
+
+model ProjectBudget {
+  id             String   @id @default(uuid())
+  projectId      String   @unique
+  originalBudget Decimal  @db.Decimal(14, 2)
+  revisedBudget  Decimal  @db.Decimal(14, 2)
+  committedCost  Decimal  @default(0) @db.Decimal(14, 2)
+  actualCost     Decimal  @default(0) @db.Decimal(14, 2)
+  forecastCost   Decimal  @default(0) @db.Decimal(14, 2)
+  updatedAt      DateTime @updatedAt
+
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  budgetLines    BudgetLine[]
+}
+
+model BudgetLine {
+  id             String        @id @default(uuid())
+  budgetId       String
+  category       String        // CIVIL, STRUCTURAL, MEP, FINISHING, PRELIMINARIES
+  allocatedAmount Decimal      @db.Decimal(14, 2)
+  spentAmount    Decimal       @default(0) @db.Decimal(14, 2)
+  committedAmount Decimal      @default(0) @db.Decimal(14, 2)
+
+  budget         ProjectBudget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 6. WBS, TASKS & MILESTONES
+// -------------------------------------------------------------
+
+model WBS {
+  id          String   @id @default(uuid())
+  projectId   String
+  parentId    String?
+  wbsCode     String   // "1.1", "1.2.1"
+  name        String
+  level       Int      @default(1)
+  weightage   Decimal  @default(10) @db.Decimal(5, 2) // % contribution to project
+  progress    Decimal  @default(0) @db.Decimal(5, 2)
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent      WBS?     @relation("WBSHierarchy", fields: [parentId], references: [id])
+  children    WBS[]    @relation("WBSHierarchy")
+  tasks       Task[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  projectId   String
+  wbsId       String?
+  title       String
+  description String?
+  plannedStart DateTime
+  plannedEnd   DateTime
+  actualStart  DateTime?
+  actualEnd    DateTime?
+  progress    Decimal  @default(0) @db.Decimal(5, 2)
+  status      String   @default("NOT_STARTED") // NOT_STARTED, IN_PROGRESS, COMPLETED, DELAYED
+  assignedTo  String?
+  budget      Decimal  @default(0) @db.Decimal(12, 2)
+  actualCost  Decimal  @default(0) @db.Decimal(12, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  wbs         WBS?     @relation(fields: [wbsId], references: [id])
+  dependencies TaskDependency[] @relation("TaskSuccessor")
+  dependents   TaskDependency[] @relation("TaskPredecessor")
+}
+
+model TaskDependency {
+  id            String @id @default(uuid())
+  predecessorId String
+  successorId   String
+  type          String @default("FS") // Finish-to-Start (FS), SS, FF, SF
+
+  predecessor   Task   @relation("TaskPredecessor", fields: [predecessorId], references: [id], onDelete: Cascade)
+  successor     Task   @relation("TaskSuccessor", fields: [successorId], references: [id], onDelete: Cascade)
+
+  @@unique([predecessorId, successorId])
+}
+
+model Milestone {
+  id          String   @id @default(uuid())
+  projectId   String
+  title       String
+  targetDate  DateTime
+  achievedDate DateTime?
+  isCompleted Boolean  @default(false)
+  billingPercent Decimal @default(0) @db.Decimal(5, 2)
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 7. ENGINEERING & DRAWING CONTROL
+// -------------------------------------------------------------
+
+model Drawing {
+  id          String   @id @default(uuid())
+  projectId   String
+  drawingNo   String   @unique
+  title       String
+  discipline  String   // ARCHITECTURAL, STRUCTURAL, MEP, CIVIL
+  currentRev  String   @default("R0")
+  status      String   @default("FOR_APPROVAL") // FOR_APPROVAL, APPROVED, REJECTED, SUPERSEDED
+  fileUrl     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  revisions   DocumentRevision[]
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  projectId   String
+  docNo       String   @unique
+  title       String
+  category    String   // CONTRACT, SPECIFICATION, RFI, SUBMITTAL, PERMIT
+  fileUrl     String
+  currentRev  String   @default("R0")
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  revisions   DocumentRevision[]
+}
+
+model DocumentRevision {
+  id          String   @id @default(uuid())
+  drawingId   String?
+  documentId  String?
+  revision    String
+  comments    String?
+  fileUrl     String
+  uploadedBy  String
+  approvedBy  String?
+  status      ApprovalStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+
+  drawing     Drawing?  @relation(fields: [drawingId], references: [id], onDelete: Cascade)
+  document    Document? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 8. PROCUREMENT & VENDOR SOURCING
+// -------------------------------------------------------------
+
+model PurchaseRequisition {
+  id             String   @id @default(uuid())
+  organizationId String
+  projectId      String
+  requisitionNo  String   @unique
+  requestedBy    String
+  requiredDate   DateTime
+  status         ApprovalStatus @default(PENDING)
+  justification  String?
+  createdAt      DateTime @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items          PurchaseRequisitionItem[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model PurchaseRequisitionItem {
+  id            String   @id @default(uuid())
+  requisitionId String
+  materialId    String
+  quantity      Decimal  @db.Decimal(12, 3)
+  estimatedRate Decimal  @db.Decimal(12, 2)
+
+  requisition   PurchaseRequisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  material      Material            @relation(fields: [materialId], references: [id])
+}
+
+model RFQ {
+  id            String   @id @default(uuid())
+  rfqNumber     String   @unique
+  title         String
+  dueDate       DateTime
+  status        String   // OPEN, EVALUATED, CLOSED
+  createdAt     DateTime @default(now())
+
+  vendors       RFQVendor[]
+}
+
+model RFQVendor {
+  id            String   @id @default(uuid())
+  rfqId         String
+  vendorId      String
+  quoteAmount   Decimal? @db.Decimal(14, 2)
+  deliveryDays  Int?
+  isAwarded     Boolean  @default(false)
+  submittedAt   DateTime?
+
+  rfq           RFQ      @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  vendor        Vendor   @relation(fields: [vendorId], references: [id])
+}
+
+model PurchaseOrder {
+  id             String   @id @default(uuid())
+  organizationId String
+  projectId      String
+  vendorId       String
+  requisitionId  String?
+  poNumber       String   @unique
+  totalAmount    Decimal  @db.Decimal(14, 2)
+  taxAmount      Decimal  @default(0) @db.Decimal(14, 2)
+  status         POStatus @default(DRAFT)
+  paymentTerms   String?
+  deliveryDate   DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project              @relation(fields: [projectId], references: [id])
+  vendor         Vendor               @relation(fields: [vendorId], references: [id])
+  requisition    PurchaseRequisition? @relation(fields: [requisitionId], references: [id])
+  items          PurchaseOrderItem[]
+  goodsReceipts  GoodsReceipt[]
+  approvals      Approval[]
+}
+
+model PurchaseOrderItem {
+  id          String   @id @default(uuid())
+  poId        String
+  materialId  String
+  quantity    Decimal  @db.Decimal(12, 3)
+  unitPrice   Decimal  @db.Decimal(12, 2)
+  totalAmount Decimal  @db.Decimal(14, 2)
+  receivedQty Decimal  @default(0) @db.Decimal(12, 3)
+
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  material      Material      @relation(fields: [materialId], references: [id])
+}
+
+// -------------------------------------------------------------
+// 9. INVENTORY & WAREHOUSING
+// -------------------------------------------------------------
+
+model Material {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String   @unique
+  name           String
+  category       String   // STRUCTURAL, FINISHING, MEP, HARDWARE, AGGREGATE
+  unit           String   // BAG, TON, SQFT, MTR, LTR, NOS
+  unitCost       Decimal  @db.Decimal(12, 2)
+  reorderLevel   Decimal  @default(100) @db.Decimal(12, 3)
+  minStock       Decimal  @default(50) @db.Decimal(12, 3)
+  createdAt      DateTime @default(now())
+
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stockBalances  StockBalance[]
+  stockTxns      StockTransaction[]
+  reqItems       PurchaseRequisitionItem[]
+  poItems        PurchaseOrderItem[]
+  grnItems       GoodsReceiptItem[]
+  issues         MaterialIssue[]
+}
+
+model Warehouse {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String   @unique
+  name           String
+  location       String
+  isSiteStore    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stockBalances  StockBalance[]
+  stockTxns      StockTransaction[]
+  goodsReceipts  GoodsReceipt[]
+  materialIssues MaterialIssue[]
+}
+
+model StockBalance {
+  id          String   @id @default(uuid())
+  warehouseId String
+  materialId  String
+  quantity    Decimal  @default(0) @db.Decimal(14, 3)
+  reservedQty Decimal  @default(0) @db.Decimal(14, 3)
+  updatedAt   DateTime @updatedAt
+
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  material    Material  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, materialId])
+}
+
+model StockTransaction {
+  id          String   @id @default(uuid())
+  warehouseId String
+  materialId  String
+  type        String   // GRN_RECEIPT, SITE_ISSUE, TRANSFER_IN, TRANSFER_OUT, ADJUSTMENT
+  quantity    Decimal  @db.Decimal(14, 3)
+  balanceAfter Decimal @db.Decimal(14, 3)
+  referenceNo String
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  material    Material  @relation(fields: [materialId], references: [id])
+}
+
+model GoodsReceipt {
+  id          String   @id @default(uuid())
+  warehouseId String
+  poId        String
+  grnNumber   String   @unique
+  receivedDate DateTime @default(now())
+  inspectedBy String?
+  status      String   @default("RECEIVED") // RECEIVED, INSPECTED, ACCEPTED, REJECTED
+  createdAt   DateTime @default(now())
+
+  warehouse   Warehouse      @relation(fields: [warehouseId], references: [id])
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id])
+  items       GoodsReceiptItem[]
+  inspections QualityInspection[]
+}
+
+model GoodsReceiptItem {
+  id          String   @id @default(uuid())
+  grnId       String
+  materialId  String
+  orderedQty  Decimal  @db.Decimal(12, 3)
+  receivedQty Decimal  @db.Decimal(12, 3)
+  acceptedQty Decimal  @db.Decimal(12, 3)
+  rejectedQty Decimal  @default(0) @db.Decimal(12, 3)
+  remarks     String?
+
+  goodsReceipt GoodsReceipt @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  material     Material     @relation(fields: [materialId], references: [id])
+}
+
+model QualityInspection {
+  id          String   @id @default(uuid())
+  grnId       String
+  inspector   String
+  testParameters String
+  result      String   // PASSED, FAILED, CONDITIONAL
+  certificateUrl String?
+  inspectedAt DateTime @default(now())
+
+  goodsReceipt GoodsReceipt @relation(fields: [grnId], references: [id], onDelete: Cascade)
+}
+
+model MaterialIssue {
+  id          String   @id @default(uuid())
+  warehouseId String
+  materialId  String
+  issueNumber String   @unique
+  quantity    Decimal  @db.Decimal(12, 3)
+  issuedTo    String   // Foreman / Subcontractor
+  purpose     String   // "Foundation pour Phase 1"
+  issuedAt    DateTime @default(now())
+
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  material    Material  @relation(fields: [materialId], references: [id])
+}
+
+// -------------------------------------------------------------
+// 10. CONSTRUCTION EXECUTION & SITE OPERATIONS
+// -------------------------------------------------------------
+
+model DailyProgressReport {
+  id          String   @id @default(uuid())
+  projectId   String
+  reportDate  DateTime
+  weather     String   // SUNNY, RAINY, OVERCAST, WINDY
+  temperature String?  // "28°C"
+  workersCount Int     @default(0)
+  equipmentCount Int   @default(0)
+  workSummary String
+  delaysNotes String?
+  safetyNotes String?
+  status      ApprovalStatus @default(PENDING)
+  submittedBy String
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  activities  ProgressActivity[]
+  siteIssues  SiteIssue[]
+
+  @@unique([projectId, reportDate])
+}
+
+model ProgressActivity {
+  id          String   @id @default(uuid())
+  dprId       String
+  activityName String
+  plannedQty  Decimal  @db.Decimal(12, 3)
+  completedQty Decimal @db.Decimal(12, 3)
+  unit        String
+  location    String   // "Block A, 3rd Floor"
+
+  dpr         DailyProgressReport @relation(fields: [dprId], references: [id], onDelete: Cascade)
+}
+
+model SiteIssue {
+  id          String   @id @default(uuid())
+  dprId       String?
+  title       String
+  description String
+  severity    String   // LOW, MEDIUM, HIGH, CRITICAL
+  status      String   @default("OPEN") // OPEN, RESOLVED, CLOSED
+  assignedTo  String?
+  reportedAt  DateTime @default(now())
+
+  dpr         DailyProgressReport? @relation(fields: [dprId], references: [id])
+}
+
+model Equipment {
+  id          String   @id @default(uuid())
+  assetNumber String   @unique
+  name        String   // "Tower Crane TC-01", "Excavator EX-04"
+  type        String   // CRANE, EXCAVATOR, CONCRETE_PUMP, GENERATOR
+  status      String   @default("OPERATIONAL") // OPERATIONAL, MAINTENANCE, IDLE, BREAKDOWN
+  hoursOperated Decimal @default(0) @db.Decimal(10, 2)
+  lastService DateTime?
+  nextService DateTime?
+
+  assignments EquipmentAssignment[]
+}
+
+model EquipmentAssignment {
+  id          String   @id @default(uuid())
+  equipmentId String
+  projectId   String
+  assignedDate DateTime @default(now())
+  releasedDate DateTime?
+
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+}
+
+// -------------------------------------------------------------
+// 11. FINANCE & DOUBLE-ENTRY ACCOUNTING
+// -------------------------------------------------------------
+
+model Account {
+  id             String   @id @default(uuid())
+  organizationId String
+  code           String   // "1010", "2010", "4010", "5010"
+  name           String   // Cash, Accounts Payable, Project Revenue, Material Expense
+  type           String   // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
+  balance        Decimal  @default(0) @db.Decimal(14, 2)
+  createdAt      DateTime @default(now())
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  journalLines   JournalEntryLine[]
+
+  @@unique([organizationId, code])
+}
+
+model JournalEntry {
+  id             String   @id @default(uuid())
+  organizationId String
+  entryNumber    String   @unique
+  date           DateTime
+  reference      String?  // Invoice # or PO #
+  narration      String
+  isPosted       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lines          JournalEntryLine[]
+}
+
+model JournalEntryLine {
+  id             String   @id @default(uuid())
+  journalEntryId String
+  accountId      String
+  debit          Decimal  @default(0) @db.Decimal(14, 2)
+  credit         Decimal  @default(0) @db.Decimal(14, 2)
+
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account        Account      @relation(fields: [accountId], references: [id])
+}
+
+model Invoice {
+  id             String        @id @default(uuid())
+  organizationId String
+  projectId      String
+  clientId       String?
+  vendorId       String?
+  invoiceNumber  String        @unique
+  type           String        // CLIENT_BILLING (AR) or VENDOR_BILL (AP)
+  issueDate      DateTime
+  dueDate        DateTime
+  subtotal       Decimal       @db.Decimal(14, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(14, 2)
+  retentionDeduction Decimal   @default(0) @db.Decimal(14, 2)
+  totalAmount    Decimal       @db.Decimal(14, 2)
+  paidAmount     Decimal       @default(0) @db.Decimal(14, 2)
+  status         PaymentStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project       @relation(fields: [projectId], references: [id])
+  client         Client?       @relation(fields: [clientId], references: [id])
+  vendor         Vendor?       @relation(fields: [vendorId], references: [id])
+  items          InvoiceItem[]
+  payments       Payment[]
+}
+
+model InvoiceItem {
+  id          String   @id @default(uuid())
+  invoiceId   String
+  description String
+  quantity    Decimal  @db.Decimal(12, 3)
+  unitPrice   Decimal  @db.Decimal(12, 2)
+  amount      Decimal  @db.Decimal(14, 2)
+
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  invoiceId   String
+  paymentNo   String   @unique
+  amount      Decimal  @db.Decimal(14, 2)
+  paymentDate DateTime @default(now())
+  method      String   // WIRE, CHECK, BANK_TRANSFER
+  reference   String?
+
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 12. RISK, QUALITY, PUNCHLIST & HANDOVER
+// -------------------------------------------------------------
+
+model Risk {
+  id          String       @id @default(uuid())
+  projectId   String
+  riskCode    String
+  title       String
+  category    String       // FINANCIAL, SCHEDULE, SAFETY, TECHNICAL, ENVIRONMENTAL
+  probability Int          // 1-5
+  impact      Int          // 1-5
+  severity    RiskSeverity @default(MEDIUM)
+  mitigation  String
+  owner       String
+  status      String       @default("OPEN") // OPEN, MITIGATED, CLOSED
+  createdAt   DateTime     @default(now())
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model PunchListItem {
+  id          String      @id @default(uuid())
+  projectId   String
+  itemNumber  String
+  title       String
+  description String
+  location    String      // "Level 4, Room 402"
+  trade       String      // PAINTING, CARPENTRY, ELECTRICAL, PLUMBING
+  status      PunchStatus @default(OPEN)
+  assignedTo  String
+  dueDate     DateTime
+  photoUrl    String?
+  createdAt   DateTime    @default(now())
+
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Handover {
+  id             String   @id @default(uuid())
+  projectId      String   @unique
+  completionDate DateTime
+  clientAccepted Boolean  @default(false)
+  clientSignOff  String?
+  certificateUrl String?
+  warrantyEnd    DateTime
+  punchListClosed Boolean @default(false)
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------------------------------------------
+// 13. AUDIT, APPROVALS & NOTIFICATIONS
+// -------------------------------------------------------------
+
+model Approval {
+  id          String         @id @default(uuid())
+  entityType  String         // PURCHASE_ORDER, DRAWING, DPR, INVOICE
+  entityId    String
+  poId        String?
+  approverId  String
+  level       Int            @default(1)
+  status      ApprovalStatus @default(PENDING)
+  comments    String?
+  actionDate  DateTime?
+  createdAt   DateTime       @default(now())
+
+  approver    User           @relation("Approver", fields: [approverId], references: [id])
+  po          PurchaseOrder? @relation(fields: [poId], references: [id])
+}
+
+model Notification {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String
+  title          String
+  message        String
+  link           String?
+  type           String   // DEADLINE, APPROVAL, RISK, INVENTORY, FINANCE
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String
+  action         String   // CREATE, UPDATE, DELETE, APPROVE, REJECT
+  entity         String   // Project, PurchaseOrder, Drawing, etc.
+  entityId       String
+  details        String?  // JSON string of changes
+  ipAddress      String?
+  timestamp      DateTime @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, entity])
+}

@@ -71,22 +71,22 @@ export function ClientGuideNote() {
     return (
       <aside
         aria-label="Client Demo Page Guide"
-        className="fixed bottom-4 right-4 z-40"
+        className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 max-w-[calc(100vw-1.5rem)]"
       >
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
           aria-expanded={false}
-          className="group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white shadow-xl shadow-slate-950/30 border border-slate-700/80 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="group flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white shadow-xl shadow-slate-950/30 border border-slate-700/80 transition-all hover:scale-[1.02] active:scale-[0.98] max-w-full"
         >
-          <span className="w-7 h-7 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
-            <StickyNote className="w-4 h-4 stroke-[2.5]" />
+          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+            <StickyNote className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
           </span>
-          <div className="text-left pr-1">
+          <div className="text-left pr-1 min-w-0">
             <span className="text-[10px] uppercase tracking-wider text-amber-400 font-extrabold block leading-none">
               Page Note
             </span>
-            <span className="text-xs font-semibold text-white leading-tight">
+            <span className="text-[11px] sm:text-xs font-semibold text-white leading-tight truncate block max-w-[160px] sm:max-w-[220px]">
               {activeRouteGuide.title}
             </span>
           </div>
@@ -104,10 +104,10 @@ export function ClientGuideNote() {
           setIsExpanded(false);
         }
       }}
-      className="fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] sm:w-[400px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl shadow-slate-950/25 overflow-hidden flex flex-col"
+      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-4 sm:right-4 z-40 sm:w-[400px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[82dvh] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl shadow-slate-950/25 overflow-hidden flex flex-col"
     >
       {/* Top Header Bar */}
-      <div className="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-800">
+      <div className="bg-[#0F172A] text-white px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
             <BookOpen className="w-4 h-4 stroke-[2.5]" />
@@ -174,7 +174,7 @@ export function ClientGuideNote() {
       </div>
 
       {/* Page-by-Page Switcher Bar */}
-      <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
+      <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={goPrev}
@@ -209,7 +209,7 @@ export function ClientGuideNote() {
 
       {/* Previewing another page banner */}
       {isViewingAnotherPage && (
-        <div className="px-4 py-1.5 bg-blue-50 dark:bg-blue-950/60 border-b border-blue-200 dark:border-blue-900 flex items-center justify-between text-[11px]">
+        <div className="px-3 sm:px-4 py-1.5 bg-blue-50 dark:bg-blue-950/60 border-b border-blue-200 dark:border-blue-900 flex items-center justify-between text-[11px] shrink-0">
           <span className="font-semibold text-blue-700 dark:text-blue-300 truncate">
             Previewing: {guide.title}
           </span>
@@ -233,7 +233,7 @@ export function ClientGuideNote() {
       )}
 
       {/* Scrollable Page & Section Breakdown */}
-      <div className="p-4 space-y-3.5 max-h-[50vh] overflow-y-auto text-xs">
+      <div className="p-3 sm:p-4 space-y-3 sm:space-y-3.5 flex-1 min-h-0 overflow-y-auto text-xs">
         {/* What this page does */}
         <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-1">
@@ -286,7 +286,7 @@ export function ClientGuideNote() {
       </div>
 
       {/* Footer Hint */}
-      <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+      <div className="px-3 sm:px-4 py-2 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
         <span className="flex items-center gap-1">
           <Sparkles className="w-3 h-3 text-amber-500" />
           {lang === "hi"

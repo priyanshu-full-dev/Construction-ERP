@@ -214,7 +214,7 @@ export default function FinancePage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-6 text-xs font-bold">
+      <div className="flex overflow-x-auto whitespace-nowrap border-b border-slate-200 dark:border-slate-800 gap-4 sm:gap-6 text-xs font-bold">
         <button
           onClick={() => setActiveTab("invoices")}
           className={`pb-3 transition-colors ${
@@ -261,7 +261,7 @@ export default function FinancePage() {
       {/* Tab 2: General Ledger Journal Entries */}
       {activeTab === "journal" && (
         <div className="space-y-4">
-          <div className="p-4 bg-slate-900 text-white rounded-xl text-xs flex items-center justify-between border border-slate-800">
+          <div className="p-4 bg-slate-900 text-white rounded-xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-800">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
                 GL
@@ -289,7 +289,7 @@ export default function FinancePage() {
       {/* Tab 3: Budget vs Actual Variance Analysis (Section 4 Module 9) */}
       {activeTab === "budget" && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
               Project Budget vs. Actual Expenditure Analysis
             </h3>
@@ -297,7 +297,7 @@ export default function FinancePage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Project Code & Name</th>

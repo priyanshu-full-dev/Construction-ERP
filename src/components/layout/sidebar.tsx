@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -17,10 +17,10 @@ import {
   ClipboardCheck,
   BarChart3,
   Settings,
-  ChevronDown,
   Layers,
   Wrench,
   Boxes,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -87,16 +87,36 @@ const NAV_GROUPS: NavGroup[] = [
 interface SidebarProps {
   currentRole: string;
   onRoleChange: (newRole: string) => void;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
-export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
+export function Sidebar({
+  currentRole,
+  onRoleChange,
+  mobileOpen = false,
+  onMobileClose,
+}: SidebarProps) {
   const pathname = usePathname();
 
-  return (
-    <aside className="w-64 bg-[#0F172A] text-slate-300 flex flex-col shrink-0 h-screen sticky top-0 border-r border-slate-800 select-none">
+  useEffect(() => {
+    if (!mobileOpen || !onMobileClose) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onMobileClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, onMobileClose]);
+
+  const sidebarContent = (
+    <div className="w-64 bg-[#0F172A] text-slate-300 flex flex-col h-full border-r border-slate-800 select-none">
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-5 border-b border-slate-800 bg-[#0B132B] justify-between">
-        <Link href="/dashboard" className="flex items-center gap-3">
+      <div className="h-16 flex items-center px-5 border-b border-slate-800 bg-[#0B132B] justify-between shrink-0">
+        <Link
+          href="/dashboard"
+          onClick={onMobileClose}
+          className="flex items-center gap-3"
+        >
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/20">
             <Building2 className="w-5 h-5 text-slate-950 stroke-[2.5]" />
           </div>
@@ -109,6 +129,16 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
             </span>
           </div>
         </Link>
+        {onMobileClose && (
+          <button
+            type="button"
+            onClick={onMobileClose}
+            aria-label="Close navigation menu"
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navigation Groups */}
@@ -122,6 +152,10 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
               const isActive =
                 item.href === "/dashboard"
                   ? pathname === "/dashboard" || pathname === "/"
+                  : item.href === "/inventory"
+                  ? pathname === "/inventory"
+                  : item.href === "/finance"
+                  ? pathname === "/finance"
                   : pathname.startsWith(item.href);
               const Icon = item.icon;
 
@@ -129,6 +163,7 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={onMobileClose}
                   className={cn(
                     "flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-all group",
                     isActive
@@ -136,19 +171,19 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
                       : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                   )}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <Icon
                       className={cn(
-                        "w-4 h-4 transition-colors",
+                        "w-4 h-4 shrink-0 transition-colors",
                         isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
                       )}
                     />
-                    <span>{item.title}</span>
+                    <span className="truncate">{item.title}</span>
                   </div>
                   {item.badge && (
                     <span
                       className={cn(
-                        "text-[10px] font-bold px-1.5 py-0.5 rounded-full",
+                        "text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0",
                         isActive
                           ? "bg-white/20 text-white"
                           : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
@@ -165,14 +200,15 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
       </div>
 
       {/* User & Role Switcher Simulator Footer */}
-      <div className="p-3 border-t border-slate-800 bg-[#0B132B]/80">
+      <div className="p-3 border-t border-slate-800 bg-[#0B132B]/80 shrink-0">
         <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-900/90 border border-slate-800">
-          <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs text-amber-400 border border-slate-600">
+          <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs text-amber-400 border border-slate-600 shrink-0">
             SJ
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-xs font-semibold text-white truncate">Sarah Jenkins</div>
             <select
+              aria-label="Switch Active Role"
               value={currentRole}
               onChange={(e) => onRoleChange(e.target.value)}
               className="text-[11px] bg-transparent text-amber-400 font-medium cursor-pointer border-0 p-0 focus:outline-none focus:ring-0 w-full"
@@ -188,6 +224,29 @@ export function Sidebar({ currentRole, onRoleChange }: SidebarProps) {
           </div>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sticky Sidebar */}
+      <aside className="hidden lg:flex shrink-0 h-screen sticky top-0">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile / Tablet Slide-Over Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={onMobileClose}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 h-full max-w-[85vw] shadow-2xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

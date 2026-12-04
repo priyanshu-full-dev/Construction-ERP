@@ -296,7 +296,7 @@ export default function MaterialCatalogPage() {
         title="Register New Material SKU in Catalog"
       >
         <form onSubmit={handleAddMaterial} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Material SKU Code
@@ -340,7 +340,7 @@ export default function MaterialCatalogPage() {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Unit of Measure
@@ -387,7 +387,7 @@ export default function MaterialCatalogPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Initial Stock In Hand

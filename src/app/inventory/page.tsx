@@ -321,7 +321,7 @@ export default function InventoryPage() {
         title={`Goods Receipt Note (GRN): ${selectedMaterial?.name}`}
       >
         <form onSubmit={handleGRNSubmit} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Accepted Quantity ({selectedMaterial?.unit})

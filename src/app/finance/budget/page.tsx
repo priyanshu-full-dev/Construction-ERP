@@ -332,13 +332,14 @@ export default function BudgetVariancePage() {
         </div>
 
         {/* Project Selector Filter */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-            <Building className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 w-full sm:w-auto min-w-0">
+            <Building className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <select
+              aria-label="Filter by Project"
               value={selectedProject}
               onChange={(e) => setSelectedProject(e.target.value)}
-              className="text-xs font-bold bg-transparent border-0 p-0 text-slate-900 dark:text-white focus:ring-0 cursor-pointer"
+              className="text-xs font-bold bg-transparent border-0 p-0 text-slate-900 dark:text-white focus:ring-0 cursor-pointer w-full sm:max-w-xs truncate"
             >
               <option value="ALL">All Consolidated Projects</option>
               {projects.map((p) => (

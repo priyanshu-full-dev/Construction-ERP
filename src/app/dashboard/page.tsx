@@ -69,7 +69,7 @@ export default function DashboardPage() {
             Real-time multi-dimensional tracking across cost, schedule, safety, and supply chain.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
             href="/construction"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 transition-all"
@@ -145,7 +145,7 @@ export default function DashboardPage() {
                 Planned Value (PV) vs. Actual Cost of Work Performed (ACWP) (₹ Crores)
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-semibold">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-blue-500"></span>
                 <span className="text-slate-600 dark:text-slate-400">Planned Value (₹2.50 Cr)</span>
@@ -189,7 +189,7 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
             <div>Schedule Status: <strong>Phase 3: Level 14 Structural Slab Pour</strong></div>
             <Link href="/projects" className="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1">
               <span>View Full WBS Breakdown</span>
@@ -213,7 +213,7 @@ export default function DashboardPage() {
             <div className="space-y-3">
               {/* Manpower */}
               <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
                     <Users className="w-5 h-5" />
                   </div>
@@ -230,7 +230,7 @@ export default function DashboardPage() {
 
               {/* Equipment */}
               <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
                     <Wrench className="w-5 h-5" />
                   </div>
@@ -247,7 +247,7 @@ export default function DashboardPage() {
 
               {/* Safety Briefing */}
               <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[600px] text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">PO / Tender Reference</th>

@@ -170,7 +170,7 @@ export default function ProjectsPage() {
             </div>
 
             {/* Financial & Site KPIs */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
               <div>
                 <span className="text-slate-400 block text-[10px]">Baseline Budget</span>
                 <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(proj.baselineCost)}</span>
@@ -190,7 +190,7 @@ export default function ProjectsPage() {
 
       {/* Interactive WBS Work Packages Hierarchy (Section 4 Module 4) */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
@@ -218,7 +218,7 @@ export default function ProjectsPage() {
                       {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                     </button>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-xs text-blue-600 dark:text-blue-400">{node.code}</span>
                         <span className="font-bold text-sm text-slate-900 dark:text-white">{node.name}</span>
                         <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
@@ -231,8 +231,8 @@ export default function ProjectsPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
-                    <div className="w-36 text-right">
+                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 w-full sm:w-auto pl-7 sm:pl-0">
+                    <div className="flex-1 sm:flex-none sm:w-36 sm:text-right">
                       <div className="text-xs font-bold text-slate-900 dark:text-white">{node.progress}%</div>
                       <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
                         <div
@@ -253,9 +253,9 @@ export default function ProjectsPage() {
                     {node.subtasks.map((st) => (
                       <div
                         key={st.code}
-                        className="pl-12 pr-6 py-2.5 flex items-center justify-between text-xs hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
+                        className="pl-6 sm:pl-12 pr-3 sm:pr-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs hover:bg-slate-50/50 dark:hover:bg-slate-800/30"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                           <span className="font-mono text-slate-400 text-[11px]">{st.code}</span>
                           <span className="font-medium text-slate-800 dark:text-slate-200">{st.title}</span>
                           <span className="text-[10px] text-slate-400">({st.responsible})</span>

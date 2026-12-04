@@ -198,7 +198,7 @@ export default function EngineeringPage() {
       {/* Upload Drawing Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Upload Stamped Engineering Drawing">
         <form onSubmit={handleAddDrawing} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Drawing Number
@@ -243,7 +243,7 @@ export default function EngineeringPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Revision Tag

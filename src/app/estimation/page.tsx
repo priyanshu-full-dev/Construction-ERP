@@ -155,7 +155,7 @@ export default function EstimationPage() {
         </div>
 
         {/* Configurable Sliders / Multipliers */}
-        <div className="mt-5 pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+        <div className="mt-5 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div>
             <label className="text-slate-300 block mb-1">Overhead Rate: <strong>{overheadRate}%</strong> ({formatCurrency(costing.overhead)})</label>
             <input
@@ -234,7 +234,7 @@ export default function EstimationPage() {
       {/* Add BOQ Item Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add Bill of Quantities (BOQ) Item">
         <form onSubmit={handleAddItem} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Item Code
@@ -279,7 +279,7 @@ export default function EstimationPage() {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Unit

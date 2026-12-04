@@ -78,7 +78,7 @@ export default function SettingsPage() {
 
         {/* Matrix Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[600px] text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">ERP Business Module</th>

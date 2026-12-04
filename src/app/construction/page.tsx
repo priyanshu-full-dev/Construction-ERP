@@ -151,16 +151,16 @@ export default function ConstructionPage() {
         {dprs.map((dpr) => (
           <div
             key={dpr.id}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-bold">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-bold shrink-0">
                   <HardHat className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">{dpr.projectName}</h4>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 mt-0.5">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Report Date: {formatDate(dpr.reportDate)}</span>
                     <span>• Weather: {dpr.weather} ({dpr.temperature})</span>
@@ -182,7 +182,7 @@ export default function ConstructionPage() {
 
             {/* Activities Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[540px] text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                   <tr>
                     <th className="px-3 py-2">Activity / Task</th>
@@ -230,7 +230,7 @@ export default function ConstructionPage() {
       {/* Modal for DPR Submission */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Submit Daily Progress Report (DPR)">
         <form onSubmit={handleCreateDPR} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Report Date
@@ -257,7 +257,7 @@ export default function ConstructionPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                 Total Workers Count
@@ -298,7 +298,7 @@ export default function ConstructionPage() {
 
           <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
             <span className="font-bold text-slate-800 dark:text-slate-200 block mb-2">Key Executed Activity</span>
-            <div className="grid grid-cols-2 gap-2 mb-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
               <input
                 type="text"
                 placeholder="Activity name (e.g. Slab Pour)"
@@ -314,7 +314,7 @@ export default function ConstructionPage() {
                 className="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
               />
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="number"
                 placeholder="Planned Qty"

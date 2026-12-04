@@ -197,7 +197,7 @@ export default function TendersPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Estimated Value ($)
+                Estimated Value (₹)
               </label>
               <input
                 type="number"
@@ -210,7 +210,7 @@ export default function TendersPage() {
             </div>
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Our Bid Amount ($)
+                Our Bid Amount (₹)
               </label>
               <input
                 type="number"

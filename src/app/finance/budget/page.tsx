@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { erpStore } from "@/lib/db/store";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency } from "@/lib/utils";
 import { DataTable, Column } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { StatCard } from "@/components/ui/stat-card";
@@ -168,14 +168,14 @@ const BUDGET_BREAKDOWN_DATA: BudgetLineItem[] = [
 ];
 
 const CATEGORY_COMPARISON_CHART = [
-  { name: "Substructure", Budget: 4.65, Spent: 4.45 },
-  { name: "Superstructure", Budget: 8.50, Spent: 5.90 },
-  { name: "Envelope & Facade", Budget: 3.50, Spent: 1.45 },
-  { name: "MEP Systems", Budget: 3.80, Spent: 1.60 },
-  { name: "Viaduct Piling", Budget: 22.32, Spent: 18.40 },
-  { name: "Precast Girders", Budget: 15.00, Spent: 12.20 },
-  { name: "Logistics Hub", Budget: 9.50, Spent: 3.80 },
-  { name: "Medical Cleanrooms", Budget: 16.00, Spent: 15.40 },
+  { name: "Substructure", Budget: 46.45, Spent: 44.50 },
+  { name: "Superstructure", Budget: 85.00, Spent: 59.00 },
+  { name: "Envelope & Facade", Budget: 35.00, Spent: 14.50 },
+  { name: "MEP Systems", Budget: 38.00, Spent: 16.00 },
+  { name: "Viaduct Piling", Budget: 223.20, Spent: 184.00 },
+  { name: "Precast Girders", Budget: 150.00, Spent: 122.00 },
+  { name: "Logistics Hub", Budget: 95.00, Spent: 38.00 },
+  { name: "Medical Cleanrooms", Budget: 160.00, Spent: 154.00 },
 ];
 
 export default function BudgetVariancePage() {
@@ -355,7 +355,7 @@ export default function BudgetVariancePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Approved Budget"
-          value={`$${(totalRevised / 1_000_000).toFixed(1)}M`}
+          value={formatCompactCurrency(totalRevised)}
           subtitle="Baseline + approved variation orders"
           badgeText="Authorized"
           badgeVariant="neutral"
@@ -363,7 +363,7 @@ export default function BudgetVariancePage() {
         />
         <StatCard
           title="Actual Incurred Spend"
-          value={`$${(totalActual / 1_000_000).toFixed(1)}M`}
+          value={formatCompactCurrency(totalActual)}
           subtitle={`${Math.round((totalActual / (totalRevised || 1)) * 100)}% of total allocation utilized`}
           badgeText="Spent"
           badgeVariant="warning"
@@ -371,7 +371,7 @@ export default function BudgetVariancePage() {
         />
         <StatCard
           title="Committed PO Liabilities"
-          value={`$${(totalCommitted / 1_000_000).toFixed(1)}M`}
+          value={formatCompactCurrency(totalCommitted)}
           subtitle="Issued purchase orders & contracts"
           badgeText="Committed"
           badgeVariant="neutral"
@@ -379,7 +379,7 @@ export default function BudgetVariancePage() {
         />
         <StatCard
           title="Net Favorable Variance"
-          value={`+$${(totalVariance / 1_000_000).toFixed(1)}M`}
+          value={`+${formatCompactCurrency(totalVariance)}`}
           subtitle={`${variancePercentage}% cumulative buffer remaining`}
           badgeText="Healthy Buffer"
           badgeVariant="success"
@@ -393,7 +393,7 @@ export default function BudgetVariancePage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
-              Work Package Cost Comparison ($ Millions)
+              Work Package Cost Comparison (₹ Lakhs)
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Allocated Approved Budget vs Actual Incurred Expenditure per construction package
@@ -419,11 +419,11 @@ export default function BudgetVariancePage() {
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(v) => `$${v}M`}
+                tickFormatter={(v) => `₹${v}L`}
                 tick={{ fontSize: 11, fill: "#64748B" }}
               />
               <Tooltip
-                formatter={(val: any) => [`$${val}M`, ""]}
+                formatter={(val: any) => [`₹${val} Lakhs`, ""]}
                 contentStyle={{
                   backgroundColor: "#0F172A",
                   borderColor: "#1E293B",
@@ -435,8 +435,8 @@ export default function BudgetVariancePage() {
               <Legend
                 wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }}
               />
-              <Bar dataKey="Budget" fill="#3B82F6" radius={[4, 4, 0, 0]} name="Approved Budget ($M)" />
-              <Bar dataKey="Spent" fill="#F59E0B" radius={[4, 4, 0, 0]} name="Actual Spent ($M)" />
+              <Bar dataKey="Budget" fill="#3B82F6" radius={[4, 4, 0, 0]} name="Approved Budget (₹ Lakhs)" />
+              <Bar dataKey="Spent" fill="#F59E0B" radius={[4, 4, 0, 0]} name="Actual Spent (₹ Lakhs)" />
             </BarChart>
           </ResponsiveContainer>
         </div>

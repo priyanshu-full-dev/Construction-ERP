@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { erpStore } from "@/lib/db/store";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency, formatDate } from "@/lib/utils";
 import { DataTable, Column } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
@@ -204,7 +204,11 @@ export default function FinancePage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-400 font-bold text-xs border border-blue-200 dark:border-blue-800">
-            Total Receivables: $5.05M
+            Total Receivables: {formatCompactCurrency(
+              invoices
+                .filter((inv) => inv.type === "CLIENT_BILLING")
+                .reduce((sum, inv) => sum + inv.totalAmount, 0)
+            )}
           </span>
         </div>
       </div>
@@ -268,7 +272,7 @@ export default function FinancePage() {
               </div>
             </div>
             <span className="font-mono text-emerald-400 bg-emerald-950 px-3 py-1 rounded border border-emerald-800 font-bold">
-              Trial Balance: Verified Neutral ($0.00 Variance)
+              Trial Balance: Verified Neutral (₹0.00 Variance)
             </span>
           </div>
 
@@ -300,7 +304,7 @@ export default function FinancePage() {
                   <th className="px-4 py-3">Original Budget</th>
                   <th className="px-4 py-3">Committed Cost</th>
                   <th className="px-4 py-3">Actual Spent</th>
-                  <th className="px-4 py-3">Cost Variance ($)</th>
+                  <th className="px-4 py-3">Cost Variance (₹)</th>
                   <th className="px-4 py-3">Remaining Budget</th>
                   <th className="px-4 py-3">Cost Health</th>
                 </tr>
@@ -365,7 +369,7 @@ export default function FinancePage() {
 
           <div>
             <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-              Payment Amount ($)
+              Payment Amount (₹)
             </label>
             <input
               type="number"

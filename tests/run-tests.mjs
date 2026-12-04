@@ -158,7 +158,7 @@ test("Earned Value Analysis: Cost Variance = Baseline Budget - Actual Cost", () 
   const actual = 14200000;
   const variance = baseline - actual;
 
-  assert.strictEqual(variance, 7800000, "Cost variance buffer must equal $7.8M");
+  assert.strictEqual(variance, 7800000, "Cost variance buffer must equal ₹78.00 L");
   assert.strictEqual(variance > 0, true, "Positive variance indicates project is operating under budget");
 });
 

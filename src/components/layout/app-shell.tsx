@@ -3,6 +3,7 @@
 import React, { useState, createContext, useContext } from "react";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
+import { ClientGuideNote } from "./client-guide-note";
 import { RoleName } from "@/lib/permissions/rbac";
 
 interface AppContextType {
@@ -44,10 +45,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             currentProject={currentProject}
             onProjectChange={setCurrentProject}
           />
-          <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+          <main className="flex-1 p-6 md:p-8 pb-24 max-w-7xl w-full mx-auto space-y-6">
             {children}
           </main>
         </div>
+        <ClientGuideNote />
       </div>
     </AppContext.Provider>
   );

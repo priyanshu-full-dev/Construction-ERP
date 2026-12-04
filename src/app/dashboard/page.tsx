@@ -18,7 +18,7 @@ import {
 import { StatCard } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { erpStore } from "@/lib/db/store";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency } from "@/lib/utils";
 import Link from "next/link";
 import {
   AreaChart,
@@ -32,18 +32,18 @@ import {
 } from "recharts";
 
 const S_CURVE_DATA = [
-  { month: "Jan", planned: 2.0, actual: 1.8 },
-  { month: "Feb", planned: 4.5, actual: 4.1 },
-  { month: "Mar", planned: 7.2, actual: 7.0 },
-  { month: "Apr", planned: 10.0, actual: 9.8 },
-  { month: "May", planned: 13.5, actual: 13.0 },
-  { month: "Jun", planned: 16.0, actual: 14.2 },
-  { month: "Jul", planned: 18.5, actual: null },
-  { month: "Aug", planned: 20.8, actual: null },
-  { month: "Sep", planned: 22.5, actual: null },
-  { month: "Oct", planned: 23.8, actual: null },
-  { month: "Nov", planned: 24.5, actual: null },
-  { month: "Dec", planned: 25.0, actual: null },
+  { month: "Jan", planned: 0.20, actual: 0.18 },
+  { month: "Feb", planned: 0.45, actual: 0.41 },
+  { month: "Mar", planned: 0.72, actual: 0.70 },
+  { month: "Apr", planned: 1.00, actual: 0.98 },
+  { month: "May", planned: 1.35, actual: 1.30 },
+  { month: "Jun", planned: 1.60, actual: 1.42 },
+  { month: "Jul", planned: 1.85, actual: null },
+  { month: "Aug", planned: 2.08, actual: null },
+  { month: "Sep", planned: 2.25, actual: null },
+  { month: "Oct", planned: 2.38, actual: null },
+  { month: "Nov", planned: 2.45, actual: null },
+  { month: "Dec", planned: 2.50, actual: null },
 ];
 
 export default function DashboardPage() {
@@ -91,8 +91,8 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Active Budget Spent"
-          value={`$${(activeProj.actualCost / 1_000_000).toFixed(1)}M`}
-          subtitle="64% utilized of $22.0M baseline"
+          value={formatCompactCurrency(activeProj.actualCost)}
+          subtitle={`64% utilized of ${formatCompactCurrency(activeProj.baselineCost)} baseline`}
           badgeText="On Track"
           badgeVariant="success"
           trend="up"
@@ -138,21 +138,21 @@ export default function DashboardPage() {
                   Cost vs. Schedule S-Curve (Earned Value Management)
                 </h3>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                  +$0.4M Cost Savings
+                  +₹4.0 L Cost Savings
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Planned Value (PV) vs. Actual Cost of Work Performed (ACWP) ($ Millions)
+                Planned Value (PV) vs. Actual Cost of Work Performed (ACWP) (₹ Crores)
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                <span className="text-slate-600 dark:text-slate-400">Planned Value ($25M)</span>
+                <span className="text-slate-600 dark:text-slate-400">Planned Value (₹2.50 Cr)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-amber-500"></span>
-                <span className="text-slate-600 dark:text-slate-400">Actual Cost ($14.2M)</span>
+                <span className="text-slate-600 dark:text-slate-400">Actual Cost ({formatCompactCurrency(activeProj.actualCost)})</span>
               </div>
             </div>
           </div>
@@ -172,9 +172,9 @@ export default function DashboardPage() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748B" }} />
-                <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}M`} tick={{ fontSize: 11, fill: "#64748B" }} />
+                <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v} Cr`} tick={{ fontSize: 11, fill: "#64748B" }} />
                 <Tooltip
-                  formatter={(value: any) => [`$${value}M`, ""]}
+                  formatter={(value: any) => [`₹${value} Cr`, ""]}
                   contentStyle={{
                     backgroundColor: "#0F172A",
                     borderColor: "#1E293B",

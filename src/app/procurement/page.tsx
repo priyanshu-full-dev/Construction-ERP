@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { erpStore } from "@/lib/db/store";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency, formatDate } from "@/lib/utils";
 import { DataTable, Column } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
@@ -136,7 +136,9 @@ export default function ProcurementPage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-bold text-xs border border-emerald-200 dark:border-emerald-800">
-            Total Committed POs: $1.8M
+            Total Committed POs: {formatCompactCurrency(
+              purchaseOrders.reduce((sum, po) => sum + po.totalAmount, 0)
+            )}
           </span>
         </div>
       </div>
@@ -165,7 +167,7 @@ export default function ProcurementPage() {
           <div className="p-3 rounded-xl bg-emerald-900/60 border border-emerald-700/80">
             <span className="text-[10px] text-emerald-300 font-bold block">STAGE 4</span>
             <div className="font-bold text-white mt-0.5">Final Approval</div>
-            <span className="text-[10px] text-emerald-300">Director (&gt;$100k)</span>
+            <span className="text-[10px] text-emerald-300">Director (&gt;₹1,00,000)</span>
           </div>
           <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
             <span className="text-[10px] text-slate-400 font-bold block">STAGE 5</span>

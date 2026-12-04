@@ -93,7 +93,7 @@ class ERPStore {
     {
       id: "notif-01",
       title: "PO Approval Required",
-      message: "PO-2026-044 ($320,000) for Civic Hospital requires Department Head Approval.",
+      message: "PO-2026-044 (₹3,20,000) for Civic Hospital requires Department Head Approval.",
       type: "APPROVAL",
       link: "/procurement",
       isRead: false,

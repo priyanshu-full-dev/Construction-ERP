@@ -308,7 +308,7 @@ export default function EstimationPage() {
             </div>
             <div>
               <label className="font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Unit Rate ($)
+                Unit Rate (₹)
               </label>
               <input
                 type="number"

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { erpStore } from "@/lib/db/store";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency, formatDate } from "@/lib/utils";
 import { DataTable, Column } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Layers, ShieldCheck, FileCheck, ArrowUpRight } from "lucide-react";
@@ -98,7 +98,9 @@ export default function ContractsPage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 font-bold text-xs border border-emerald-200 dark:border-emerald-800">
-            Total Contract Portfolio: $67.0M
+            Total Contract Portfolio: {formatCompactCurrency(
+              contracts.reduce((sum, c) => sum + c.contractValue, 0)
+            )}
           </span>
         </div>
       </div>
